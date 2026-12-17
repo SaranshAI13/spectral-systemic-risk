@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spectral Graph Analysis &amp; Systemic Risk — DTU Research Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <!-- Background Ambient Grid -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Viva Control Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge">DTU · MCE</div>
+      <div class="brand-title">
+        <span class="title-main">Spectral Systemic Risk</span>
+        <span class="title-sub">L<sub>sym</sub> · λ<sub>2</sub> Fiedler · Eisenberg–Noe</span>
+      </div>
+    </div>
+
+    <nav class="stage-pills" id="stagePills" aria-label="Viva Presentation Stages">
+      <!-- Populated by JS -->
+    </nav>
+
+    <div class="topbar-right">
+      <div class="mono-tag">N = 100 · |E| = 1,019</div>
+    </div>
+  </header>
+
+  <!-- Main Stage Viewport -->
+  <main class="viewport" id="viewport">
+
+    <!-- ==================== STAGE 1: TITLE & PROBLEM ==================== -->
+    <section class="stage active" data-stage="0">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="pill-tag">B.Tech Project · Dept. of Applied Mathematics, DTU</div>
+          <h1 class="hero-h1">
+            Spectral Graph Analysis &amp; <span class="text-gradient">Algebraic Connectivity</span> in Financial Networks
+          </h1>
+          <p class="hero-desc">
+            Bridging <strong>Normalized Graph Laplacian</strong> spectral bounds ($\lambda_2, v_2$) with the
+            <strong>Eisenberg–Noe</strong> equilibrium clearing model to expose hidden domino contagion across
+            $N = 100$ institutions and $1,019$ weighted interbank exposures.
+          </p>
+
+          <div class="team-card glass">
+            <div class="team-col">
+              <span class="meta-label">Presented By</span>
+              <ul class="team-list">
+                <li><strong>Rahul Malik</strong> <span>23/MC/117</span></li>
+                <li><strong>Saransh Nijhawan</strong> <span>23/MC/133</span></li>
+                <li><strong>Sarthak Navet</strong> <span>23/MC/135</span></li>
+              </ul>
+            </div>
+            <div class="team-divider"></div>
+            <div class="team-col">
+              <span class="meta-label">Under Supervision Of</span>
+              <div class="supervisor-name">Dr. Dinesh Udar</div>
+              <div class="supervisor-role">Assistant Professor, Applied Mathematics, DTU</div>
+              <div class="supervisor-date">December 2026 · B.Tech Project</div>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box glass">
+              <div class="kpi-val cyan">12.67×</div>
+              <div class="kpi-lbl">VaR Underestimation (3 vs 38 defaults)</div>
+            </div>
+            <div class="kpi-box glass">
+              <div class="kpi-val rose">58 / 100</div>
+              <div class="kpi-lbl">Top-5 Fiedler Cascade (49 rounds)</div>
+            </div>
+            <div class="kpi-box glass">
+              <div class="kpi-val emerald">−73.7%</div>
+              <div class="kpi-lbl">Default Drop at 2× Capital Buffer</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="card glass paradox-card">
+            <div class="card-header">
+              <span class="badge-live">STRUCTURAL PARADOX</span>
+              <h3>Why Isolated Balance-Sheet Risk (VaR) Fails</h3>
+            </div>
+            <p class="muted-sm">
+              Two banking systems with <strong>identical total capital</strong> can have vastly different collapse probabilities depending solely on how bilateral exposures are wired.
+            </p>
+
+            <div class="crisis-timeline">
+              <div class="crisis-item">
+                <div class="crisis-year">2008</div>
+                <div class="crisis-info">
+                  <strong>Lehman Brothers &amp; AIG</strong>
+                  <span>Central repo &amp; CDS hub failure froze global interbank liquidity.</span>
+                </div>
+              </div>
+              <div class="crisis-item">
+                <div class="crisis-year amber">2018</div>
+                <div class="crisis-info">
+                  <strong>IL&amp;FS Crisis (India)</strong>
+                  <span>Single NBFC commercial paper default froze debt mutual funds &amp; NBFCs.</span>
+                </div>
+              </div>
+              <div class="crisis-item">
+                <div class="crisis-year rose">2023</div>
+                <div class="crisis-info">
+                  <strong>Silicon Valley Bank (SVB)</strong>
+                  <span>Maturity mismatch + concentrated VC depositor network triggered rapid digital run.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="complexity-compare">
+              <div class="comp-row">
+                <span>Brute-Force Path Search</span>
+                <span class="mono rose">O(V³) — Intractable</span>
+              </div>
+              <div class="comp-row">
+                <span>Black-Box ML Classifiers</span>
+                <span class="mono amber">No Provable Bounds</span>
+              </div>
+              <div class="comp-row highlight">
+                <span>Spectral Laplacian (L<sub>sym</sub>)</span>
+                <span class="mono emerald">O(k · |E|) + Cheeger Bounds</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: PIPELINE & NETWORK MODEL ==================== -->
+    <section class="stage" data-stage="1">
+      <div class="stage-head">
+        <div>
+          <span class="stage-eyebrow">CHAPTER 3 · ARCHITECTURE &amp; BALANCE SHEETS</span>
+          <h2>Four-Stage Analytical Pipeline &amp; Interbank Topology</h2>
+        </div>
+        <div class="stage-pill-info">Click any stage below to inspect mathematical handoffs</div>
+      </div>
+
+      <!-- Interactive 4-Stage Pipeline -->
+      <div class="pipeline-track" id="pipelineTrack">
+        <button class="pipe-node active" data-pipe="0">
+          <span class="pipe-num">01</span>
+          <span class="pipe-title">Network Ingestion</span>
+          <span class="pipe-sub">N=100, |E|=1,019</span>
+        </button>
+        <div class="pipe-arrow"><span></span></div>
+        <button class="pipe-node" data-pipe="1">
+          <span class="pipe-num">02</span>
+          <span class="pipe-title">Laplacian Engine</span>
+          <span class="pipe-sub">L<sub>sym</sub>, λ<sub>2</sub> = 0.6770</span>
+        </button>
+        <div class="pipe-arrow"><span></span></div>
+        <button class="pipe-node" data-pipe="2">
+          <span class="pipe-num">03</span>
+          <span class="pipe-title">Spectral Bisection</span>
+          <span class="pipe-sub">V<sub>+</sub>(55) vs V<sub>−</sub>(45)</span>
+        </button>
+        <div class="pipe-arrow"><span></span></div>
+        <button class="pipe-node" data-pipe="3">
+          <span class="pipe-num">04</span>
+          <span class="pipe-title">Contagion Simulator</span>
+          <span class="pipe-sub">Eisenberg–Noe p*</span>
+        </button>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Left: Pipeline Stage Detail -->
+        <div class="card glass" id="pipeDetailCard">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Right: Balance Sheet & Core-Periphery Parameters -->
+        <div class="card glass">
+          <div class="card-header">
+            <h3>Bank $i$ Balance-Sheet &amp; Tiered Parameters</h3>
+            <span class="mono-tag">~5.0× Leverage</span>
+          </div>
+
+          <div class="balance-sheet-visual">
+            <div class="bs-side assets">
+              <div class="bs-head">ASSETS (Inflows)</div>
+              <div class="bs-block ext">External Assets $e_i$<br><small>$E_i \times U(4.0, 6.0)$</small></div>
+              <div class="bs-block ib">Interbank Claims $\sum_{j} \Pi_{ji} p_j$<br><small>Incoming repayments</small></div>
+            </div>
+            <div class="bs-eq">=</div>
+            <div class="bs-side liab">
+              <div class="bs-head">LIABILITIES + EQUITY</div>
+              <div class="bs-block senior">Senior External Debt $d_i^{\text{ext}}$<br><small>$\max(0, e_i - E_i)$</small></div>
+              <div class="bs-block owe">Interbank Debt $\bar{p}_i = \sum_j L_{ij}$<br><small>Nominal obligations</small></div>
+              <div class="bs-block eq">Equity Buffer $E_i$<br><small>Core: 80–150 | Periph: 10–35</small></div>
+            </div>
+          </div>
+
+          <div class="eq-banner">
+            $$E_i(p) = e_i + \sum_{j=1}^{N} \Pi_{ji} p_j - d_i^{\text{ext}} - \bar{p}_i \ge 0 \implies \text{Solvent}$$
+          </div>
+
+          <div class="mini-table">
+            <div class="mini-row head">
+              <span>Tier</span><span>Count</span><span>Probabilities</span><span>Weight $W_{ij}$</span>
+            </div>
+            <div class="mini-row">
+              <span class="cyan">Core Hubs ($i &lt; 15$)</span><span>15</span><span>$p_{cc}=0.75, p_{cp}=0.22$</span><span>$U(15, 45)$</span>
+            </div>
+            <div class="mini-row">
+              <span class="emerald">Periphery ($i \ge 15$)</span><span>85</span><span>$p_{pc}=0.22, p_{pp}=0.04$</span><span>$U(1, 6)$ P–P</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: MATHEMATICAL ENGINE & SPECTRUM ==================== -->
+    <section class="stage" data-stage="2">
+      <div class="stage-head">
+        <div>
+          <span class="stage-eyebrow">CHAPTER 3.3 – 3.7 · PROOFS &amp; SPECTRAL BOUNDS</span>
+          <h2>Normalized Graph Laplacian &amp; Topology Spectrum</h2>
+        </div>
+      </div>
+
+      <div class="two-col-grid math-layout">
+        <!-- Left: Theorems -->
+        <div class="theorems-stack">
+          <div class="card glass theorem-card">
+            <div class="thm-title"><span class="thm-badge">THEOREM 3.1</span> Spectral Bounds of $L_{\text{sym}}$</div>
+            <p class="thm-eq">$$L_{\text{sym}} = I - D^{-1/2} A D^{-1/2}, \quad 0 = \lambda_1 \le \lambda_2 \le \dots \le \lambda_N \le 2$$</p>
+            <p class="thm-note">Positive semi-definite via $x^T L_{\text{sym}} x = \frac{1}{2}\sum A_{ij}(y_i - y_j)^2 \ge 0$. Upper bound $2$ holds iff bipartite component exists.</p>
+          </div>
+
+          <div class="card glass theorem-card">
+            <div class="thm-title"><span class="thm-badge cyan">THEOREM 3.2</span> Cheeger's Inequality &amp; Bottlenecks</div>
+            <p class="thm-eq">$$\frac{h(G)^2}{2} \le \lambda_2(L_{\text{sym}}) \le 2\,h(G)$$</p>
+            <p class="thm-note">Fiedler Value $\lambda_2$ directly bounds conductance $h(G)$: a near-zero $\lambda_2$ certifies a fragile bottleneck where a bank cluster can be severed.</p>
+          </div>
+
+          <div class="card glass theorem-card">
+            <div class="thm-title"><span class="thm-badge amber">EQ. 3.7</span> First-Order Spectral Perturbation</div>
+            <p class="thm-eq">$$\Delta\lambda_2 \approx \Delta A_{uv}\left(\frac{v_{2,u}}{\sqrt{D_{uu}}} - \frac{v_{2,v}}{\sqrt{D_{vv}}}\right)^2$$</p>
+            <p class="thm-note">Edges bridging opposite-sign Fiedler components ($v_{2,u} - v_{2,v}$ large) exert maximum leverage on systemic connectivity $\lambda_2$.</p>
+          </div>
+
+          <div class="card glass theorem-card">
+            <div class="thm-title"><span class="thm-badge rose">THEOREM 3.3</span> Eisenberg–Noe &amp; Tarski Fixed Point</div>
+            <p class="thm-eq">$$p^* = \Phi(p^*) = \min\big(\bar{p},\, \max(0,\, e^{\text{shock}} + \Pi^T p^* - d^{\text{ext}})\big)$$</p>
+            <p class="thm-note">Order-preserving on complete lattice $[0, \bar{p}]$; Picard iteration $p^{(t+1)} = \Phi(p^{(t)})$ from $p^{(0)}=\bar{p}$ converges monotonically in $O(|E|)$ per round.</p>
+          </div>
+        </div>
+
+        <!-- Right: Animated Topology Spectrum Chart -->
+        <div class="card glass chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Normalized Laplacian Spectrum ($\lambda_1 \dots \lambda_{100}$)</h3>
+              <p class="muted-sm">Core-Periphery vs. Erdős–Rényi vs. Barabási–Albert ($N=100$)</p>
+            </div>
+            <div class="topo-toggles" id="topoToggles">
+              <button class="chip active" data-topo="all">All 3</button>
+              <button class="chip" data-topo="cp">Core-Periphery</button>
+              <button class="chip" data-topo="er">Erdős–Rényi</button>
+              <button class="chip" data-topo="ba">Barabási–Albert</button>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="spectrumCanvas" width="640" height="300"></canvas>
+          </div>
+
+          <div class="read-guide">
+            <strong>How to Read This:</strong> The curve plots all 100 eigenvalues from $\lambda_1=0$ to $\lambda_{100}$. Look at the left jump ($\lambda_2$, Fiedler Value): <strong>Core-Periphery ($\lambda_2=0.6770$)</strong> sits highest, meaning it has the strongest structural backbone, while <strong>Barabási–Albert ($\lambda_2=0.4771$)</strong> sits lowest and is most prone to peripheral bottlenecking.
+          </div>
+
+          <div class="mini-table spec-table">
+            <div class="mini-row head">
+              <span>Topology</span><span>Fiedler $\lambda_2$</span><span>Max $\lambda_{\max}$</span><span>Ratio $\lambda_2/\lambda_{\max}$</span>
+            </div>
+            <div class="mini-row">
+              <span class="cyan">Core-Periphery</span><span class="mono">0.6770</span><span class="mono">1.3490</span><span class="mono emerald">0.5018 (Highest)</span>
+            </div>
+            <div class="mini-row">
+              <span class="emerald">Erdős–Rényi</span><span class="mono">0.5700</span><span class="mono">1.4244</span><span class="mono">0.4321</span>
+            </div>
+            <div class="mini-row">
+              <span class="amber">Barabási–Albert</span><span class="mono">0.4771</span><span class="mono">1.5218</span><span class="mono rose">0.3194 (Fragile)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 4: LIVE INTERACTIVE NETWORK & BISECTION ==================== -->
+    <section class="stage" data-stage="3">
+      <div class="stage-head">
+        <div>
+          <span class="stage-eyebrow">CHAPTER 5.1 – 5.3 · LIVE FORCE-DIRECTED GRAPH</span>
+          <h2>Interactive Interbank Network &amp; Fiedler Bisection ($v_2$)</h2>
+        </div>
+        <div class="graph-mode-bar" id="graphModeBar">
+          <button class="chip active" data-gmode="bisection">Spectral Bisection ($V_+$ / $V_-$)</button>
+          <button class="chip" data-gmode="tier">Tier View (Core / Periphery)</button>
+          <button class="chip" data-gmode="fiedler">Fiedler Centrality $|v_{2,i}|$</button>
+        </div>
+      </div>
+
+      <div class="network-workspace">
+        <!-- Live Physics Canvas -->
+        <div class="card glass canvas-shell">
+          <div class="canvas-hud-top">
+            <span class="hud-pill"><span class="pulse-dot"></span> Live Physics · Drag nodes or click to inspect</span>
+            <span class="hud-pill mono">N = 100 · |E| = 1,019 · λ₂ = 0.6770</span>
+          </div>
+          <canvas id="networkCanvas"></canvas>
+          <div class="canvas-legend" id="networkLegend">
+            <span><i class="dot rose"></i> Cluster $V_+$ (55 banks, 8 Core)</span>
+            <span><i class="dot cyan"></i> Cluster $V_-$ (45 banks, 7 Core)</span>
+            <span><i class="dot amber"></i> Active Liquidity Pulse</span>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Node Inspector + Sorted v2 + Scatter -->
+        <div class="network-sidebar">
+          <div class="card glass inspector-card" id="nodeInspector">
+            <div class="card-header">
+              <h3>Institution Inspector</h3>
+              <span class="mono-tag" id="inspTier">CORE HUB</span>
+            </div>
+            <div class="insp-name" id="inspName">Bank_11 (Primary Bridge)</div>
+            <div class="insp-grid">
+              <div><small>Weighted Degree</small><strong class="mono" id="inspDeg">1,229.7</strong></div>
+              <div><small>Fiedler $|v_{2,i}|$</small><strong class="mono cyan" id="inspFiedler">0.3354</strong></div>
+              <div><small>Equity Buffer $E_i$</small><strong class="mono emerald" id="inspEquity">124.5</strong></div>
+              <div><small>Cluster</small><strong class="mono" id="inspCluster">V₊ (v₂ ≥ 0)</strong></div>
+            </div>
+            <p class="insp-note" id="inspNote">
+              Sits at the intersection of Core–Core and Core–Periphery channels. Highest Fiedler leverage in the system.
+            </p>
+            <div class="quick-pick">
+              <button class="chip-sm" data-pick="11">Bank_11</button>
+              <button class="chip-sm" data-pick="0">Bank_00</button>
+              <button class="chip-sm" data-pick="13">Bank_13</button>
+              <button class="chip-sm" data-pick="42">Bank_42</button>
+            </div>
+          </div>
+
+          <div class="card glass mini-chart-card">
+            <div class="card-header">
+              <h4>Sorted Fiedler Vector ($v_2$) Partition</h4>
+              <span class="mono-tag">45 V₋ | 55 V₊</span>
+            </div>
+            <canvas id="fiedlerBarCanvas" width="380" height="130"></canvas>
+            <div class="read-guide">
+              <strong>How to Read:</strong> Bars below $0$ (blue) form community $V_-$; bars above $0$ (red) form $V_+$. Tallest extreme bars are structural bridge hubs.
+            </div>
+          </div>
+
+          <div class="card glass mini-chart-card">
+            <div class="card-header">
+              <h4>Weighted Degree vs. Fiedler $|v_{2,i}|$</h4>
+              <span class="mono-tag">Orthogonal: r = −0.044</span>
+            </div>
+            <canvas id="scatterCanvas" width="380" height="135"></canvas>
+            <div class="read-guide">
+              <strong>How to Read:</strong> Far-right red dots are high-volume Core hubs; height is Fiedler bridge risk. Notice <strong>Bank_11</strong> is top-right (high both), while <strong>Bank_00</strong> is bottom-right (high volume, zero bridge risk).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 5: LIVE EISENBERG-NOE CONTAGION SIMULATOR ==================== -->
+    <section class="stage" data-stage="4">
+      <div class="stage-head">
+        <div>
+          <span class="stage-eyebrow">CHAPTER 5.4 – 5.5 · REAL-TIME CLEARING CASCADE</span>
+          <h2>Interactive Eisenberg–Noe Contagion Simulator</h2>
+        </div>
+        <div class="sim-controls-inline">
+          <button class="btn-primary" id="simRunBtn">▶ Run Cascade</button>
+          <button class="btn-ghost" id="simStepBtn">Step +1 Round</button>
+          <button class="btn-ghost" id="simResetBtn">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="sim-layout">
+        <!-- Left: Controls & Live KPIs -->
+        <div class="sim-left">
+          <div class="card glass">
+            <div class="card-header"><h3>Stress Scenario Controls</h3></div>
+            <label class="ctrl-label" for="scenarioSelect">Target Shock Scenario (Table 5.4)</label>
+            <select id="scenarioSelect" class="ctrl-select">
+              <option value="top3_core">Top-3 Core Hubs Shock (38 defaults · 23 rounds)</option>
+              <option value="top5_fiedler" selected>Top-5 Fiedler-Central Shock (58 defaults · 49 rounds)</option>
+              <option value="top5_core">Top-5 Core Hubs Shock (49 defaults · 29 rounds)</option>
+              <option value="top3_fiedler">Top-3 Fiedler-Central Shock (33 defaults · 18 rounds)</option>
+              <option value="single_core">Single Core Hub — Bank_00 (21 defaults · 13 rounds)</option>
+              <option value="periph_3">3 Random Periphery Shocks (21 defaults · 10 rounds)</option>
+              <option value="periph_5">5 Random Periphery Shocks (24 defaults · 10 rounds)</option>
+              <option value="sys_25">System-Wide 25% Liquidity Stress (100 defaults · 16 rounds)</option>
+            </select>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Exogenous Shock Intensity ($\alpha$)</span>
+                <strong class="mono cyan" id="alphaVal">100%</strong>
+              </div>
+              <input type="range" id="alphaSlider" min="20" max="100" step="10" value="100" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Equity Buffer Multiplier ($m$)</span>
+                <strong class="mono emerald" id="bufferVal">1.00×</strong>
+              </div>
+              <input type="range" id="bufferSlider" min="0.75" max="2.00" step="0.25" value="1.00" />
+            </div>
+          </div>
+
+          <div class="sim-kpis">
+            <div class="kpi-box glass">
+              <div class="kpi-val rose" id="simDefaultsVal">0 / 100</div>
+              <div class="kpi-lbl">Defaulted Banks</div>
+            </div>
+            <div class="kpi-box glass">
+              <div class="kpi-val amber" id="simShortfallVal">0.00</div>
+              <div class="kpi-lbl">Clearing Shortfall</div>
+            </div>
+            <div class="kpi-box glass">
+              <div class="kpi-val cyan" id="simRoundVal">Round 0</div>
+              <div class="kpi-lbl" id="simPhaseLbl">Ready to simulate</div>
+            </div>
+            <div class="kpi-box glass">
+              <div class="kpi-val emerald" id="simAmpVal">1.00×</div>
+              <div class="kpi-lbl">vs. Classical VaR</div>
+            </div>
+          </div>
+
+          <div class="card glass">
+            <div class="card-header">
+              <h4>Round-by-Round Default Wave</h4>
+              <span class="mono-tag">Primary (1–4) vs Feedback (5+)</span>
+            </div>
+            <canvas id="waveCanvas" width="380" height="140"></canvas>
+            <div class="read-guide">
+              <strong>How to Read:</strong> The shaded pink zone (Rounds 1–4) is the <strong>Primary Impact Phase</strong> (&gt;85% of defaults). The flat/rising tail (Rounds 5+) is the <strong>Secondary Feedback Phase</strong> as cyclic obligations converge to $p^*$.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Animated Contagion Graph -->
+        <div class="card glass canvas-shell sim-canvas-shell">
+          <div class="canvas-hud-top">
+            <span class="hud-pill" id="simStatusBadge">Press "Run Cascade" to watch domino propagation</span>
+            <span class="hud-pill mono" id="simTargetBadge">Target: Top-5 Fiedler</span>
+          </div>
+          <canvas id="simCanvas"></canvas>
+          <div class="canvas-legend">
+            <span><i class="dot emerald"></i> Solvent</span>
+            <span><i class="dot amber"></i> Initial Shock Target</span>
+            <span><i class="dot rose"></i> Defaulted ($p_i^* &lt; \bar{p}_i$)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 6: RESULTS & SENSITIVITY ==================== -->
+    <section class="stage" data-stage="5">
+      <div class="stage-head">
+        <div>
+          <span class="stage-eyebrow">CHAPTER 5.4 – 5.9 · EMPIRICAL BENCHMARKS</span>
+          <h2>Scenario Comparison, Tipping Points &amp; Robustness</h2>
+        </div>
+      </div>
+
+      <div class="results-grid">
+        <div class="card glass">
+          <div class="card-header">
+            <h3>8-Scenario Default Cascade &amp; Shortfall</h3>
+            <div class="topo-toggles" id="scenMetricToggles">
+              <button class="chip active" data-smetric="defaults">Defaults</button>
+              <button class="chip" data-smetric="shortfall">Shortfall</button>
+            </div>
+          </div>
+          <canvas id="scenariosCanvas" width="540" height="225"></canvas>
+          <div class="read-guide">
+            <strong>How to Read:</strong> Compare bar heights across scenarios. Crucially, <strong>5 Fiedler (58 defaults)</strong> exceeds <strong>5 Core (49 defaults)</strong>—proving bridge centrality detects deeper cascades than hub size alone.
+          </div>
+        </div>
+
+        <div class="card glass">
+          <div class="card-header">
+            <h3>Contagion Tipping Point ($\alpha \in [0.2, 1.0]$) vs. VaR</h3>
+            <span class="mono-tag amber">Phase Transition at α ≈ 0.4–0.6</span>
+          </div>
+          <canvas id="tippingCanvas" width="540" height="225"></canvas>
+          <div class="read-guide">
+            <strong>How to Read:</strong> Dashed grey line = Classical VaR (flat 3 defaults). Once shock $\alpha$ crosses the shaded <strong>0.4–0.6 tipping zone</strong>, Core &amp; Fiedler cascades jump non-linearly to 38 defaults (<strong>12.67× VaR</strong>).
+          </div>
+        </div>
+
+        <div class="card glass">
+          <div class="card-header">
+            <h3>Capital Buffer Sensitivity ($0.75\times \to 2.00\times$)</h3>
+            <span class="mono-tag emerald">−78.3% Defaults (46 → 10)</span>
+          </div>
+          <canvas id="bufferCanvas" width="540" height="205"></canvas>
+          <div class="read-guide">
+            <strong>How to Read:</strong> Both curves slope sharply downward as equity buffers increase—doubling buffers from $1.00\times$ to $2.00\times$ cuts Core-hub contagion defaults by <strong>73.7%</strong> (38 → 10).
+          </div>
+        </div>
+
+        <div class="card glass">
+          <div class="card-header">
+            <h3>Core Density ($p_{cc}$) vs. $\lambda_2$ &amp; Contagion</h3>
+            <span class="mono-tag cyan">Table 5.6 · Risk-Sharing Effect</span>
+          </div>
+          <canvas id="densityCanvas" width="540" height="205"></canvas>
+          <div class="read-guide">
+            <strong>How to Read:</strong> Blue line (left axis) = $\lambda_2$ rising from $0.61 \to 0.73$ as Core density $p_{cc}$ increases. Red dashed line (right axis) = defaults dropping from $40 \to 33$ via Core risk-sharing.
+          </div>
+        </div>
+
+        <div class="card glass">
+          <div class="card-header">
+            <h3>Centrality Correlation Matrix (Pearson $r$)</h3>
+            <span class="mono-tag">Orthogonality Proof</span>
+          </div>
+          <canvas id="heatmapCanvas" width="540" height="220"></canvas>
+          <div class="read-guide">
+            <strong>How to Read:</strong> Dark blue = strong positive correlation ($r &gt; 0.90$ among W. Degree, PageRank, Equity). Fiedler $|v_2|$ has weak/negative correlation with size, proving it captures hidden bridge risk.
+          </div>
+        </div>
+
+        <div class="card glass">
+          <div class="card-header">
+            <h3>Multi-Seed Robustness Audit</h3>
+            <span class="mono-tag">Seeds {42, 101, 202, 303, 404}</span>
+          </div>
+          <div class="mini-table">
+            <div class="mini-row head">
+              <span>Seed</span><span>$\lambda_2$</span><span>Top-3 Core</span><span>Top-3 Fiedler</span><span>3 Periph</span>
+            </div>
+            <div class="mini-row"><span class="mono">42</span><span class="mono">0.6770</span><span class="mono rose">38</span><span class="mono cyan">33</span><span class="mono">21</span></div>
+            <div class="mini-row"><span class="mono">101</span><span class="mono">0.7053</span><span class="mono rose">44</span><span class="mono cyan">41</span><span class="mono">33</span></div>
+            <div class="mini-row"><span class="mono">202</span><span class="mono">0.7044</span><span class="mono rose">38</span><span class="mono cyan">39</span><span class="mono">27</span></div>
+            <div class="mini-row"><span class="mono">303</span><span class="mono">0.6978</span><span class="mono rose">42</span><span class="mono cyan">40</span><span class="mono">32</span></div>
+            <div class="mini-row"><span class="mono">404</span><span class="mono">0.7087</span><span class="mono rose">37</span><span class="mono cyan">32</span><span class="mono">24</span></div>
+          </div>
+          <div class="insight-callout">
+            <strong>Consistent Across Realizations:</strong> Across all 5 independent random seeds, $\lambda_2$ stays tightly anchored in $[0.677, 0.709]$ and Core/Fiedler shocks consistently outperform Periphery shocks.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 7: POLICY & FIRE-SALE EXTENSION ==================== -->
+    <section class="stage" data-stage="6">
+      <div class="stage-head">
+        <div>
+          <span class="stage-eyebrow">CHAPTER 6 · REGULATORY INTEGRATION &amp; FUTURE EXTENSION</span>
+          <h2>RBI / Basel III D-SIB Policy Matrix &amp; Fire-Sale Spillovers</h2>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="card glass">
+          <div class="card-header">
+            <h3>Interactive Supervisory Regime Tester</h3>
+            <span class="mono-tag">Table 6.1 · RBI / SEBI</span>
+          </div>
+          <p class="muted-sm">Adjust live spectral diagnostics to see which macroprudential regime &amp; capital surcharge triggers:</p>
+
+          <div class="policy-sliders">
+            <div class="slider-group">
+              <div class="slider-head"><span>System $\lambda_2$ (Algebraic Connectivity)</span><strong class="mono cyan" id="polLambdaVal">0.68</strong></div>
+              <input type="range" id="polLambda" min="0.20" max="0.85" step="0.01" value="0.68" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-head"><span>Max Bridge Centrality $\max |v_{2,i}|$</span><strong class="mono amber" id="polFiedlerVal">0.34</strong></div>
+              <input type="range" id="polFiedler" min="0.05" max="0.45" step="0.01" value="0.34" />
+            </div>
+          </div>
+
+          <div class="policy-matrix" id="policyMatrix">
+            <div class="pol-row" data-regime="normal">
+              <div class="pol-badge emerald">Normal Mixing</div>
+              <div class="pol-cond">$\lambda_2 \ge 0.65$, low $\max|v_{2,i}|$</div>
+              <div class="pol-act">Standard Basel III Tier-1 (1.0× baseline)</div>
+            </div>
+            <div class="pol-row active" data-regime="bridge">
+              <div class="pol-badge amber">Bridge Concentration</div>
+              <div class="pol-cond">$|v_{2,i}| &gt; 0.25$ (Top-5%)</div>
+              <div class="pol-act">Targeted D-SIB surcharge (+1.5% to +2.0% CET1)</div>
+            </div>
+            <div class="pol-row" data-regime="frag">
+              <div class="pol-badge orange">Fragmentation Warning</div>
+              <div class="pol-cond">$\lambda_2 \in [0.35, 0.55)$</div>
+              <div class="pol-act">Mandate bilateral clearing limits &amp; 1.5× stress test</div>
+            </div>
+            <div class="pol-row" data-regime="crit">
+              <div class="pol-badge rose">Critical Fragility</div>
+              <div class="pol-cond">$\lambda_2 &lt; 0.35$ or $\alpha \ge 0.40$</div>
+              <div class="pol-act">Activate RBI Liquidity Facility &amp; 2.0× buffer</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card glass">
+          <div class="card-header">
+            <h3>Theoretical Extension: Fire-Sale Asset Spillovers</h3>
+            <span class="mono-tag">Section 6.6 · SVB 2023</span>
+          </div>
+          <p class="muted-sm">
+            In real crises (like SVB 2023), forced asset liquidations depress market prices, creating an indirect contagion channel orthogonal to direct interbank loans.
+          </p>
+          <div class="eq-banner">
+            $$\Phi_{\text{FS}}(p) = \min\!\Big(\bar{p},\; \max\!\big(0,\; e^{\text{shock}} \cdot e^{-\gamma\, q(p)} + \Pi^T p - d^{\text{ext}}\big)\Big)$$
+          </div>
+          <ul class="bullet-clean">
+            <li><strong>$q(p) \in [0,1]$:</strong> Aggregate fraction of illiquid assets liquidated at clearing vector $p$.</li>
+            <li><strong>$\gamma &gt; 0$:</strong> Market illiquidity elasticity (price impact sensitivity).</li>
+            <li><strong>Tarski Preservation:</strong> Since $e^{-\gamma q(p)}$ is monotonically non-decreasing in $p$, $\Phi_{\text{FS}}$ still guarantees a unique greatest equilibrium $p^*$!</li>
+          </ul>
+          <div class="insight-callout">
+            <strong>Broader Applications:</strong> Sovereign debt cross-holdings, CCP margin cascades, supply-chain liquidity bottlenecks, and DeFi crypto collateral networks.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 8: CONCLUSION & TECHNICAL FAQ ==================== -->
+    <section class="stage" data-stage="7">
+      <div class="stage-head">
+        <div>
+          <span class="stage-eyebrow">CHAPTER 7 · CONCLUSION &amp; METHODOLOGY NOTES</span>
+          <h2>Key Contributions &amp; Technical FAQ</h2>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="card glass">
+          <div class="card-header"><h3>4 Core Empirical Contributions</h3></div>
+          <div class="contrib-list">
+            <div class="contrib-item">
+              <span class="contrib-num">01</span>
+              <div>
+                <strong>Topological Spectral Separation</strong>
+                <p>Core-Periphery ($\lambda_2=0.6770$), Erdős–Rényi ($0.5700$), and Barabási–Albert ($0.4771$) exhibit distinct Laplacian spectra and Cheeger bounds.</p>
+              </div>
+            </div>
+            <div class="contrib-item">
+              <span class="contrib-num">02</span>
+              <div>
+                <strong>Orthogonality of Fiedler Bridge Risk</strong>
+                <p>$|v_{2,i}|$ is orthogonal to equity ($r=-0.044$) yet Top-5 Fiedler shocks trigger 58 defaults over 49 rounds—exceeding Top-5 Core hubs (49 defaults).</p>
+              </div>
+            </div>
+            <div class="contrib-item">
+              <span class="contrib-num">03</span>
+              <div>
+                <strong>12.67× VaR Underestimation Quantified</strong>
+                <p>Isolated VaR predicts 3 defaults while Eisenberg–Noe clearing reveals 38 defaults under Top-3 Core shock.</p>
+              </div>
+            </div>
+            <div class="contrib-item">
+              <span class="contrib-num">04</span>
+              <div>
+                <strong>Capital Buffer &amp; Multi-Seed Resilience</strong>
+                <p>Doubling equity buffers cuts Core-hub cascades by 73.7% (38 → 10 defaults), verified across 5 random seeds.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card glass">
+          <div class="card-header">
+            <h3>Methodology &amp; Design FAQ</h3>
+            <span class="mono-tag">Key Insights</span>
+          </div>
+          <div class="qa-list" id="qaList">
+            <div class="qa-item">
+              <button class="qa-q">Q1: Why Normalized Laplacian $L_{\text{sym}}$ instead of Unnormalized $L = D - A$?</button>
+              <div class="qa-a">Core banks have 10× higher degree than Periphery banks. Unnormalized $L$ is dominated by raw degree scale, whereas $L_{\text{sym}} = I - D^{-1/2}AD^{-1/2}$ bounds all eigenvalues in $[0, 2]$ and directly connects $\lambda_2$ to graph conductance via Cheeger's Inequality.</div>
+            </div>
+            <div class="qa-item">
+              <button class="qa-q">Q2: Why did Top-5 Fiedler-Central cause MORE defaults (58) than Top-5 Core (49)?</button>
+              <p class="qa-a">Top-5 Core hubs have huge volume but sit inside a dense, well-capitalized core that absorbs part of the shock. High-$|v_{2,i}|$ nodes sit on the <em>slowest-mixing structural bridge</em> between $V_+$ and $V_-$, so shocking them propagates contagion across both sub-communities for 49 rounds.</p>
+            </div>
+            <div class="qa-item">
+              <button class="qa-q">Q3: How do you guarantee the Eisenberg–Noe clearing vector $p^*$ exists and is unique?</button>
+              <div class="qa-a">By Theorem 3.3 (Tarski's Fixed-Point Theorem): $\Phi(p)$ is order-preserving on the complete lattice $[0, \bar{p}]$. Starting Picard iteration at $p^{(0)}=\bar{p}$ gives a monotone non-increasing sequence converging to the greatest clearing vector $p^*$ (unique when $e_i - d_i^{\text{ext}} &gt; 0$).</div>
+            </div>
+            <div class="qa-item">
+              <button class="qa-q">Q4: What is the computational complexity advantage over brute force?</button>
+              <div class="qa-a">Enumerating all default paths scales as $O(V^3)$, whereas Lanczos eigensolvers extract $(\lambda_1, \lambda_2)$ in $O(k \cdot |E|)$ and each Picard clearing round is a single sparse matrix-vector product in $O(|E|)$.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Footer -->
+  <footer class="bottom-nav">
+    <button class="btn-ghost" id="prevStageBtn">← Previous</button>
+    <div class="stage-progress-text" id="stageProgressText">1 / 8 · Problem &amp; Motivation</div>
+    <button class="btn-primary" id="nextStageBtn">Next Section →</button>
+  </footer>
+</body>
+</html>
